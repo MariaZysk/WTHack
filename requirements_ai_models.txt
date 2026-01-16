@@ -1,0 +1,23 @@
+# AI Models and Pipecat Dependencies
+# Install with: pip install -r requirements_ai_models.txt
+
+# Core AI/LLM Providers
+openai>=1.12.0
+elevenlabs>=0.2.3
+
+# Environment and Configuration
+python-dotenv>=1.0.0
+
+# Pipecat Framework (optional, for full integration)
+pipecat-ai>=0.33.0
+
+# Async and Web Support
+aiohttp>=3.9.0
+websockets>=12.0
+
+# Audio Processing (optional)
+pydub>=0.25.1
+librosa>=0.10.0
+
+# Utilities
+requests>=2.31.0

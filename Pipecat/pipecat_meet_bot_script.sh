@@ -147,7 +147,7 @@ ELEVENLABS_STT_MODEL=scribe-2
 # LLM (Large Language Model) CONFIGURATION
 LLM_PROVIDER=openai
 OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_MODEL=gpt-3.5-turbo
 OPENAI_TEMPERATURE=0.7
 OPENAI_MAX_TOKENS=500
 
@@ -201,19 +201,112 @@ validate_config() {
     # shellcheck disable=SC1090
     source "$CONFIG_FILE"
 
+    # Validate connection mode
     if [ "$MODE" = "puppeteer" ]; then
         if [ -z "$MEET_URL" ]; then
             log_error "MEET_URL not configured"
             return 1
         fi
+        log_success "Puppeteer mode: $MEET_URL ✓"
     elif [ "$MODE" = "daily" ]; then
-        if [ -z "$DAILY_API_KEY" ]; then
-            log_error "DAILY_API_KEY not configured"
+        if [ -z "$DAILY_API_KEY" ] || [ "$DAILY_API_KEY" = "your_daily_api_key_here" ]; then
+            log_error "DAILY_API_KEY not set or using placeholder"
             return 1
         fi
+        log_success "Daily.co mode configured ✓"
+    else
+        log_error "Unknown MODE: $MODE (use: puppeteer|daily)"
+        return 1
     fi
 
-    log_success "Configuration valid ✓"
+    # Validate Pipecat server connection
+    log_info "Validating Pipecat server configuration..."
+    if [ -z "$PIPECAT_HOST" ] || [ -z "$PIPECAT_PORT" ]; then
+        log_error "PIPECAT_HOST and PIPECAT_PORT must be configured"
+        return 1
+    fi
+    log_success "Pipecat server: ws://$PIPECAT_HOST:$PIPECAT_PORT ✓"
+
+    # Validate STT provider and API key
+    log_info "Validating STT provider: $STT_PROVIDER"
+    case "$STT_PROVIDER" in
+        deepgram)
+            if [ -z "$DEEPGRAM_API_KEY" ] || [ "$DEEPGRAM_API_KEY" = "your_deepgram_api_key_here" ]; then
+                log_error "DEEPGRAM_API_KEY not set or using placeholder"
+                return 1
+            fi
+            log_success "STT: Deepgram ($DEEPGRAM_MODEL) ✓"
+            ;;
+        elevenlabs)
+            if [ -z "$ELEVENLABS_API_KEY" ] || [ "$ELEVENLABS_API_KEY" = "your_elevenlabs_api_key_here" ]; then
+                log_error "ELEVENLABS_API_KEY not set or using placeholder"
+                return 1
+            fi
+            log_success "STT: ElevenLabs ($ELEVENLABS_STT_MODEL) ✓"
+            ;;
+        *)
+            log_error "Unknown STT_PROVIDER: $STT_PROVIDER (use: deepgram|elevenlabs)"
+            return 1
+            ;;
+    esac
+
+    # Validate LLM provider and API key
+    log_info "Validating LLM provider: $LLM_PROVIDER"
+    case "$LLM_PROVIDER" in
+        openai)
+            if [ -z "$OPENAI_API_KEY" ] || [ "$OPENAI_API_KEY" = "your_openai_api_key_here" ]; then
+                log_error "OPENAI_API_KEY not set or using placeholder"
+                return 1
+            fi
+            log_success "LLM: OpenAI ($OPENAI_MODEL, temp=$OPENAI_TEMPERATURE) ✓"
+            ;;
+        anthropic)
+            if [ -z "$ANTHROPIC_API_KEY" ] || [ "$ANTHROPIC_API_KEY" = "your_anthropic_api_key_here" ]; then
+                log_error "ANTHROPIC_API_KEY not set or using placeholder"
+                return 1
+            fi
+            log_success "LLM: Anthropic ($ANTHROPIC_MODEL) ✓"
+            ;;
+        *)
+            log_error "Unknown LLM_PROVIDER: $LLM_PROVIDER (use: openai|anthropic)"
+            return 1
+            ;;
+    esac
+
+    # Validate TTS provider and API key
+    log_info "Validating TTS provider: $TTS_PROVIDER"
+    case "$TTS_PROVIDER" in
+        elevenlabs)
+            if [ -z "$ELEVENLABS_API_KEY" ] || [ "$ELEVENLABS_API_KEY" = "your_elevenlabs_api_key_here" ]; then
+                log_error "ELEVENLABS_API_KEY not set or using placeholder"
+                return 1
+            fi
+            log_success "TTS: ElevenLabs ($ELEVENLABS_TTS_VOICE, stability=$ELEVENLABS_TTS_STABILITY) ✓"
+            ;;
+        openai)
+            if [ -z "$OPENAI_API_KEY" ] || [ "$OPENAI_API_KEY" = "your_openai_api_key_here" ]; then
+                log_error "OPENAI_API_KEY not set or using placeholder"
+                return 1
+            fi
+            log_success "TTS: OpenAI ($OPENAI_TTS_MODEL, voice=$OPENAI_TTS_VOICE) ✓"
+            ;;
+        *)
+            log_error "Unknown TTS_PROVIDER: $TTS_PROVIDER (use: elevenlabs|openai)"
+            return 1
+            ;;
+    esac
+
+    # Configuration summary
+    log_info "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    log_success "✓ Configuration VALID"
+    log_info "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    log_info "Mode:    $MODE"
+    log_info "STT:     $STT_PROVIDER"
+    log_info "LLM:     $LLM_PROVIDER"
+    log_info "TTS:     $TTS_PROVIDER"
+    log_info "Pipecat: ws://$PIPECAT_HOST:$PIPECAT_PORT"
+    log_info "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
     return 0
 }
 
