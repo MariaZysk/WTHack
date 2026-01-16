@@ -1,0 +1,19 @@
+{
+  "name": "pipecat-meet-bot",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AI agent for Google Meet analysis with Pipecat",
+  "main": "meet-audio-bot.js",
+  "scripts": {
+    "start": "node meet-audio-bot.js",
+    "dev": "node --inspect meet-audio-bot.js"
+  },
+  "dependencies": {
+    "puppeteer": "^22.0.0",
+    "puppeteer-extra": "^3.3.0",
+    "puppeteer-extra-plugin-stealth": "^2.11.0",
+    "puppeteer-stream": "^2.1.0",
+    "ws": "^8.16.0",
+    "dotenv": "^16.3.1"
+  }
+}
