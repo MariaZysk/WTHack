@@ -18,10 +18,8 @@ This will:
 
 | Service | Purpose | Models |
 |---------|---------|--------|
-| **OpenAI** | Chat & Text | GPT-4, GPT-4o, GPT-4o-mini |
-| **Anthropic** | Chat & Text | Claude 3.5 Sonnet, Haiku, Opus |
-| **Deepgram** | Speech-to-Text | Nova-2, Nova, Enhanced, Base |
-| **ElevenLabs** | Text-to-Speech & STT | 15+ voices |
+| **OpenAI** | LLM Chat & Text | GPT-4o-mini |
+| **ElevenLabs** | Speech-to-Text & Text-to-Speech | Scribe v2 Realtime & Turbo v2.5 |
 
 ## Setup Methods
 
@@ -37,8 +35,6 @@ Edit `.env` file and add your API keys:
 
 ```env
 OPENAI_API_KEY=sk-...
-ANTHROPIC_API_KEY=sk-ant-...
-DEEPGRAM_API_KEY=...
 ELEVENLABS_API_KEY=...
 ```
 
@@ -79,38 +75,20 @@ if openai.test_connection():
     print(response)
 ```
 
-### Using Claude (Anthropic)
+### Speech-to-Text (ElevenLabs Scribe v2 Realtime)
 
 ```python
 from ai_connector import AIModelFactory
 
-claude = AIModelFactory.create_connector("anthropic")
+elevenlabs = AIModelFactory.create_connector("elevenlabs")
 
-if claude.test_connection():
-    response = claude.create_completion(
-        "Explain quantum computing",
-        model="claude-3-5-sonnet-20241022"
-    )
-    print(response)
-```
-
-### Speech-to-Text (Deepgram)
-
-```python
-from ai_connector import AIModelFactory
-
-deepgram = AIModelFactory.create_connector("deepgram")
-
-if deepgram.test_connection():
+if elevenlabs.test_connection():
     with open("audio.wav", "rb") as f:
-        result = deepgram.transcribe_audio(
-            f.read(),
-            model="nova-2"
-        )
+        result = elevenlabs.transcribe_audio(f.read())
         print(result)
 ```
 
-### Text-to-Speech (ElevenLabs)
+### Text-to-Speech (ElevenLabs Turbo v2.5)
 
 ```python
 from ai_connector import AIModelFactory
@@ -132,9 +110,9 @@ if elevenlabs.test_connection():
 - Run `python config_manager.py status` to verify
 
 ### "Package not installed"
-- Install the missing package:
+- Install the required packages:
   ```bash
-  pip install openai anthropic deepgram-sdk elevenlabs python-dotenv
+  pip install openai elevenlabs python-dotenv
   ```
 
 ### Connection test fails
@@ -202,12 +180,10 @@ audio = elevenlabs.text_to_speech(response, voice="Noah")
 
 ## Environment Variables
 
-| Variable | Required | Example |
+| Variable | Required | Purpose |
 |----------|----------|---------|
-| `OPENAI_API_KEY` | No | `sk-...` |
-| `ANTHROPIC_API_KEY` | No | `sk-ant-...` |
-| `DEEPGRAM_API_KEY` | No | `...` |
-| `ELEVENLABS_API_KEY` | No | `...` |
+| `OPENAI_API_KEY` | Yes | OpenAI GPT-4o-mini |
+| `ELEVENLABS_API_KEY` | Yes | Speech-to-Text & Text-to-Speech |
 
 ## Support
 

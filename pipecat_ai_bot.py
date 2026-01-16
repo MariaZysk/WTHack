@@ -8,13 +8,11 @@ from config_manager import ConfigManager
 
 
 class PipecatAIBot:
-    """AI Bot for Pipecat with simple API key setup"""
+    """AI Bot for Pipecat with OpenAI GPT-4o-mini and ElevenLabs"""
 
     def __init__(self):
         self.config = ConfigManager()
         self.openai = None
-        self.anthropic = None
-        self.deepgram = None
         self.elevenlabs = None
 
     def initialize_models(self, models: list = None):
@@ -23,10 +21,10 @@ class PipecatAIBot:
         
         Args:
             models: List of models to initialize (default: all)
-                    Options: ['openai', 'anthropic', 'deepgram', 'elevenlabs']
+                    Options: ['openai', 'elevenlabs']
         """
         if models is None:
-            models = ["openai", "anthropic", "deepgram", "elevenlabs"]
+            models = ["openai", "elevenlabs"]
 
         print("🤖 Initializing AI Models...")
         print("-" * 60)
@@ -37,10 +35,6 @@ class PipecatAIBot:
                 if connector and connector.test_connection():
                     if model == "openai":
                         self.openai = connector
-                    elif model == "anthropic":
-                        self.anthropic = connector
-                    elif model == "deepgram":
-                        self.deepgram = connector
                     elif model == "elevenlabs":
                         self.elevenlabs = connector
                     print(f"✅ {model.upper()} ready")
@@ -52,40 +46,37 @@ class PipecatAIBot:
         print("-" * 60)
         print("✨ AI Bot initialized!\n")
 
-    def process_user_message(self, user_message: str, model: str = "openai") -> str:
+    def process_user_message(self, user_message: str) -> str:
         """
-        Process user message with LLM
+        Process user message with GPT-4o-mini
         
         Args:
             user_message: User's input
-            model: Which LLM to use ('openai' or 'anthropic')
             
         Returns:
             AI response
         """
-        if model == "openai" and self.openai:
-            return self.openai.create_completion(user_message)
-        elif model == "anthropic" and self.anthropic:
-            return self.anthropic.create_completion(user_message)
+        if self.openai:
+            return self.openai.create_completion(user_message, model="gpt-4o-mini")
         else:
-            print(f"❌ {model} not available")
+            print("❌ OpenAI not configured")
             return None
 
     def convert_text_to_speech(self, text: str, voice: str = "Bella") -> bytes:
-        """Convert text to speech using ElevenLabs"""
+        """Convert text to speech using ElevenLabs Turbo v2.5"""
         if self.elevenlabs:
             return self.elevenlabs.text_to_speech(text, voice=voice)
         else:
             print("❌ ElevenLabs not configured")
             return None
 
-    def transcribe_audio(self, audio_data: bytes, model: str = "nova-2") -> str:
-        """Transcribe audio using Deepgram"""
-        if self.deepgram:
-            result = self.deepgram.transcribe_audio(audio_data, model=model)
+    def transcribe_audio(self, audio_data: bytes) -> str:
+        """Transcribe audio using ElevenLabs"""
+        if self.elevenlabs:
+            result = self.elevenlabs.transcribe_audio(audio_data)
             return result
         else:
-            print("❌ Deepgram not configured")
+            print("❌ ElevenLabs not configured")
             return None
 
     def get_available_models(self) -> dict:
@@ -94,10 +85,6 @@ class PipecatAIBot:
 
         if self.openai:
             available["openai"] = self.openai.get_models()
-        if self.anthropic:
-            available["anthropic"] = self.anthropic.get_models()
-        if self.deepgram:
-            available["deepgram"] = self.deepgram.get_models()
         if self.elevenlabs:
             available["elevenlabs"] = self.elevenlabs.get_models()
 
@@ -124,18 +111,18 @@ if __name__ == "__main__":
 
     # 4. Example: Process user input
     if bot.openai:
-        print("💬 Testing conversation:")
+        print("💬 Testing conversation (GPT-4o-mini):")
         print("-" * 60)
 
         user_input = "What is a Pipecat?"
         print(f"User: {user_input}")
 
-        response = bot.process_user_message(user_input, model="openai")
+        response = bot.process_user_message(user_input)
         print(f"AI: {response}\n")
 
-    # 5. Example: Text to speech
+    # 5. Example: Text to speech with ElevenLabs Turbo
     if bot.elevenlabs:
-        print("🔊 Text-to-Speech Test:")
+        print("🔊 Text-to-Speech Test (ElevenLabs Turbo v2.5):")
         print("-" * 60)
         text = "Hello, I am your AI assistant powered by Pipecat"
         print(f"Converting: '{text}'")

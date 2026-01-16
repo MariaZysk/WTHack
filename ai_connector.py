@@ -78,61 +78,6 @@ class OpenAIConnector(AIModelConnector):
             return None
 
 
-class AnthropicConnector(AIModelConnector):
-    """Anthropic Claude API connector"""
-
-    def __init__(self, api_key: Optional[str] = None):
-        api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
-        super().__init__(api_key)
-
-        try:
-            from anthropic import Anthropic
-
-            self.client = Anthropic(api_key=self.api_key)
-        except ImportError:
-            raise ImportError(
-                "anthropic package not installed. Run: pip install anthropic"
-            )
-
-    def test_connection(self) -> bool:
-        """Test Anthropic connection"""
-        try:
-            # Anthropic doesn't have a models list endpoint, so we do a simple test
-            response = self.client.messages.create(
-                model="claude-3-5-sonnet-20241022",
-                max_tokens=1,
-                messages=[{"role": "user", "content": "test"}],
-            )
-            print(f"✅ Anthropic connection successful")
-            return True
-        except Exception as e:
-            print(f"❌ Anthropic connection failed: {e}")
-            return False
-
-    def get_models(self) -> list:
-        """Get available Anthropic models"""
-        # Anthropic models (as of latest version)
-        return [
-            "claude-3-5-sonnet-20241022",
-            "claude-3-5-haiku-20241022",
-            "claude-3-opus-20250219",
-        ]
-
-    def create_completion(self, prompt: str, model: str = "claude-3-5-sonnet-20241022", **kwargs):
-        """Create a completion"""
-        try:
-            response = self.client.messages.create(
-                model=model,
-                max_tokens=kwargs.pop("max_tokens", 1024),
-                messages=[{"role": "user", "content": prompt}],
-                **kwargs,
-            )
-            return response.content[0].text
-        except Exception as e:
-            print(f"❌ Completion failed: {e}")
-            return None
-
-
 class DeepgramConnector(AIModelConnector):
     """Deepgram Speech-to-Text connector"""
 
@@ -207,20 +152,44 @@ class ElevenLabsConnector(AIModelConnector):
             return False
 
     def get_models(self) -> list:
-        """Get available ElevenLabs voices"""
-        return ["Bella", "Noah", "Elena", "Liam", "Charlotte"]
+        """Get available ElevenLabs models"""
+        return {
+            "tts": "Turbo v2.5",
+            "stt": "Scribe v2 Realtime",
+            "voices": ["Bella", "Noah", "Elena", "Liam", "Charlotte"]
+        }
 
     def text_to_speech(
-        self, text: str, voice: str = "Bella", stability: float = 0.75
+        self, text: str, voice: str = "Bella", stability: float = 0.75, **kwargs
     ):
-        """Convert text to speech"""
+        """Convert text to speech using ElevenLabs Turbo v2.5"""
         try:
+            # Using Turbo v2.5 model
             audio = self.client.text_to_speech.convert(
-                text=text, voice_id=voice, output_format="mp3_44100_64"
+                text=text, 
+                voice_id=voice, 
+                model_id="eleven_turbo_v2_5",
+                output_format="mp3_44100_64", 
+                **kwargs
             )
             return audio
         except Exception as e:
             print(f"❌ Text-to-speech failed: {e}")
+            return None
+
+    def transcribe_audio(self, audio_data: bytes, **kwargs):
+        """Transcribe speech to text using ElevenLabs Scribe v2 Realtime"""
+        try:
+            # ElevenLabs Scribe v2 Realtime API for speech-to-text
+            response = self.client.speech_to_speech.convert(
+                audio=audio_data,
+                model_id="scribe_v2_realtime",
+                output_format="wav", 
+                **kwargs
+            )
+            return response
+        except Exception as e:
+            print(f"❌ Speech-to-text failed: {e}")
             return None
 
 
@@ -232,7 +201,6 @@ class AIModelFactory:
         """Create a connector for the specified service"""
         connectors = {
             "openai": OpenAIConnector,
-            "anthropic": AnthropicConnector,
             "deepgram": DeepgramConnector,
             "elevenlabs": ElevenLabsConnector,
         }
@@ -258,7 +226,7 @@ def test_all_connections():
     print("🧪 Testing AI Model Connections")
     print("=" * 60)
 
-    services = ["openai", "anthropic", "deepgram", "elevenlabs"]
+    services = ["openai", "elevenlabs"]
 
     results = {}
     for service in services:

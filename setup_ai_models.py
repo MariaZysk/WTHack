@@ -71,10 +71,8 @@ def main():
        print(response)
 
 4. Available services:
-   - openai (GPT-4, GPT-4o, GPT-4o-mini)
-   - anthropic (Claude)
-   - deepgram (Speech-to-Text)
-   - elevenlabs (Text-to-Speech)
+   - openai (GPT-4o-mini LLM)
+   - elevenlabs (Scribe v2 Realtime STT + Turbo v2.5 TTS)
 
     """)
     print("=" * 60 + "\n")

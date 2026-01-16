@@ -3,8 +3,6 @@
 
 # Core AI/LLM Providers
 openai>=1.12.0
-anthropic>=0.28.0
-deepgram-sdk>=3.4.0
 elevenlabs>=0.2.3
 
 # Environment and Configuration

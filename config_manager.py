@@ -63,10 +63,8 @@ class ConfigManager:
         print("=" * 60)
 
         services = {
-            "OPENAI": "OpenAI (GPT-4, GPT-4o, etc.)",
-            "ANTHROPIC": "Anthropic (Claude)",
-            "DEEPGRAM": "Deepgram (Speech-to-Text)",
-            "ELEVENLABS": "ElevenLabs (Text-to-Speech & STT)",
+            "OPENAI": "OpenAI (GPT-4o-mini LLM)",
+            "ELEVENLABS": "ElevenLabs (STT & TTS)",
         }
 
         for service_key, service_name in services.items():
@@ -86,7 +84,7 @@ class ConfigManager:
 
     def get_config_summary(self) -> Dict[str, Any]:
         """Get summary of configured services"""
-        services = ["OPENAI", "ANTHROPIC", "DEEPGRAM", "ELEVENLABS"]
+        services = ["OPENAI", "ELEVENLABS"]
         summary = {}
 
         for service in services:
