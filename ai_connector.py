@@ -193,6 +193,59 @@ class ElevenLabsConnector(AIModelConnector):
             return None
 
 
+class AnthropicConnector(AIModelConnector):
+    """Anthropic Claude connector"""
+
+    def __init__(self, api_key: Optional[str] = None):
+        api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
+        super().__init__(api_key)
+
+        try:
+            import anthropic
+            self.client = anthropic.Anthropic(api_key=self.api_key)
+        except ImportError:
+            raise ImportError(
+                "anthropic package not installed. Run: pip install anthropic"
+            )
+
+    def test_connection(self) -> bool:
+        """Test Anthropic connection"""
+        try:
+            # Test by creating a simple message
+            message = self.client.messages.create(
+                model="claude-3-5-sonnet-20241022",
+                max_tokens=10,
+                messages=[{"role": "user", "content": "test"}]
+            )
+            print(f"✅ Anthropic connection successful")
+            return True
+        except Exception as e:
+            print(f"❌ Anthropic connection failed: {e}")
+            return False
+
+    def get_models(self) -> list:
+        """Get available Anthropic models"""
+        return [
+            "claude-3-5-sonnet-20241022",
+            "claude-3-opus-20250219",
+            "claude-3-haiku-20250307"
+        ]
+
+    def create_completion(self, prompt: str, model: str = "claude-3-5-sonnet-20241022", **kwargs):
+        """Create a completion using Claude"""
+        try:
+            message = self.client.messages.create(
+                model=model,
+                max_tokens=kwargs.pop("max_tokens", 1024),
+                messages=[{"role": "user", "content": prompt}],
+                **kwargs,
+            )
+            return message.content[0].text
+        except Exception as e:
+            print(f"❌ Completion failed: {e}")
+            return None
+
+
 class AIModelFactory:
     """Factory for creating AI model connectors"""
 
@@ -203,6 +256,7 @@ class AIModelFactory:
             "openai": OpenAIConnector,
             "deepgram": DeepgramConnector,
             "elevenlabs": ElevenLabsConnector,
+            "anthropic": AnthropicConnector,
         }
 
         service_lower = service.lower()
@@ -226,7 +280,7 @@ def test_all_connections():
     print("🧪 Testing AI Model Connections")
     print("=" * 60)
 
-    services = ["openai", "elevenlabs"]
+    services = ["openai", "anthropic", "deepgram", "elevenlabs"]
 
     results = {}
     for service in services:
