@@ -136,23 +136,16 @@ PIPECAT_HOST=localhost
 PIPECAT_PORT=8000
 
 # STT (Speech-to-Text) CONFIGURATION
-STT_PROVIDER=deepgram
-DEEPGRAM_API_KEY=your_deepgram_api_key_here
-DEEPGRAM_MODEL=nova-2
-DEEPGRAM_TIER=nova
-
+STT_PROVIDER=elevenlabs
 ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
 ELEVENLABS_STT_MODEL=scribe-2
 
 # LLM (Large Language Model) CONFIGURATION
 LLM_PROVIDER=openai
 OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-3.5-turbo
+OPENAI_MODEL=gpt-4o-mini
 OPENAI_TEMPERATURE=0.7
 OPENAI_MAX_TOKENS=500
-
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-ANTHROPIC_MODEL=claude-3-5-sonnet-20241022
 
 # TTS (Text-to-Speech) CONFIGURATION
 TTS_PROVIDER=elevenlabs
@@ -229,49 +222,27 @@ validate_config() {
 
     # Validate STT provider and API key
     log_info "Validating STT provider: $STT_PROVIDER"
-    case "$STT_PROVIDER" in
-        deepgram)
-            if [ -z "$DEEPGRAM_API_KEY" ] || [ "$DEEPGRAM_API_KEY" = "your_deepgram_api_key_here" ]; then
-                log_error "DEEPGRAM_API_KEY not set or using placeholder"
-                return 1
-            fi
-            log_success "STT: Deepgram ($DEEPGRAM_MODEL) ✓"
-            ;;
-        elevenlabs)
-            if [ -z "$ELEVENLABS_API_KEY" ] || [ "$ELEVENLABS_API_KEY" = "your_elevenlabs_api_key_here" ]; then
-                log_error "ELEVENLABS_API_KEY not set or using placeholder"
-                return 1
-            fi
-            log_success "STT: ElevenLabs ($ELEVENLABS_STT_MODEL) ✓"
-            ;;
-        *)
-            log_error "Unknown STT_PROVIDER: $STT_PROVIDER (use: deepgram|elevenlabs)"
-            return 1
-            ;;
-    esac
+    if [ "$STT_PROVIDER" != "elevenlabs" ]; then
+        log_error "STT_PROVIDER must be 'elevenlabs' (got: $STT_PROVIDER)"
+        return 1
+    fi
+    if [ -z "$ELEVENLABS_API_KEY" ] || [ "$ELEVENLABS_API_KEY" = "your_elevenlabs_api_key_here" ]; then
+        log_error "ELEVENLABS_API_KEY not set or using placeholder"
+        return 1
+    fi
+    log_success "STT: ElevenLabs Scribe v2 ($ELEVENLABS_STT_MODEL) ✓"
 
     # Validate LLM provider and API key
     log_info "Validating LLM provider: $LLM_PROVIDER"
-    case "$LLM_PROVIDER" in
-        openai)
-            if [ -z "$OPENAI_API_KEY" ] || [ "$OPENAI_API_KEY" = "your_openai_api_key_here" ]; then
-                log_error "OPENAI_API_KEY not set or using placeholder"
-                return 1
-            fi
-            log_success "LLM: OpenAI ($OPENAI_MODEL, temp=$OPENAI_TEMPERATURE) ✓"
-            ;;
-        anthropic)
-            if [ -z "$ANTHROPIC_API_KEY" ] || [ "$ANTHROPIC_API_KEY" = "your_anthropic_api_key_here" ]; then
-                log_error "ANTHROPIC_API_KEY not set or using placeholder"
-                return 1
-            fi
-            log_success "LLM: Anthropic ($ANTHROPIC_MODEL) ✓"
-            ;;
-        *)
-            log_error "Unknown LLM_PROVIDER: $LLM_PROVIDER (use: openai|anthropic)"
-            return 1
-            ;;
-    esac
+    if [ "$LLM_PROVIDER" != "openai" ]; then
+        log_error "LLM_PROVIDER must be 'openai' (got: $LLM_PROVIDER)"
+        return 1
+    fi
+    if [ -z "$OPENAI_API_KEY" ] || [ "$OPENAI_API_KEY" = "your_openai_api_key_here" ]; then
+        log_error "OPENAI_API_KEY not set or using placeholder"
+        return 1
+    fi
+    log_success "LLM: OpenAI GPT-4o-mini ($OPENAI_MODEL, temp=$OPENAI_TEMPERATURE) ✓"
 
     # Validate TTS provider and API key
     log_info "Validating TTS provider: $TTS_PROVIDER"
