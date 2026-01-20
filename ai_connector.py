@@ -77,54 +77,6 @@ class OpenAIConnector(AIModelConnector):
             print(f"❌ Completion failed: {e}")
             return None
 
-
-class DeepgramConnector(AIModelConnector):
-    """Deepgram Speech-to-Text connector"""
-
-    def __init__(self, api_key: Optional[str] = None):
-        api_key = api_key or os.getenv("DEEPGRAM_API_KEY")
-        super().__init__(api_key)
-
-        try:
-            from deepgram import DeepgramClient
-
-            self.client = DeepgramClient(api_key=self.api_key)
-        except ImportError:
-            raise ImportError(
-                "deepgram-sdk package not installed. Run: pip install deepgram-sdk"
-            )
-
-    def test_connection(self) -> bool:
-        """Test Deepgram connection"""
-        try:
-            # Test by checking if we can access the API
-            print(f"✅ Deepgram connection configured")
-            return True
-        except Exception as e:
-            print(f"❌ Deepgram connection failed: {e}")
-            return False
-
-    def get_models(self) -> list:
-        """Get available Deepgram models"""
-        return ["nova-2", "nova", "enhanced", "base"]
-
-    def transcribe_audio(self, audio_data: bytes, model: str = "nova-2", **kwargs):
-        """Transcribe audio"""
-        try:
-            options = {
-                "model": model,
-                "punctuate": True,
-                **kwargs,
-            }
-            response = self.client.listen.prerecorded.transcribe_file(
-                {"buffer": audio_data}, options
-            )
-            return response
-        except Exception as e:
-            print(f"❌ Transcription failed: {e}")
-            return None
-
-
 class ElevenLabsConnector(AIModelConnector):
     """ElevenLabs Text-to-Speech and STT connector"""
 
@@ -193,59 +145,6 @@ class ElevenLabsConnector(AIModelConnector):
             return None
 
 
-class AnthropicConnector(AIModelConnector):
-    """Anthropic Claude connector"""
-
-    def __init__(self, api_key: Optional[str] = None):
-        api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
-        super().__init__(api_key)
-
-        try:
-            import anthropic
-            self.client = anthropic.Anthropic(api_key=self.api_key)
-        except ImportError:
-            raise ImportError(
-                "anthropic package not installed. Run: pip install anthropic"
-            )
-
-    def test_connection(self) -> bool:
-        """Test Anthropic connection"""
-        try:
-            # Test by creating a simple message
-            message = self.client.messages.create(
-                model="claude-3-5-sonnet-20241022",
-                max_tokens=10,
-                messages=[{"role": "user", "content": "test"}]
-            )
-            print(f"✅ Anthropic connection successful")
-            return True
-        except Exception as e:
-            print(f"❌ Anthropic connection failed: {e}")
-            return False
-
-    def get_models(self) -> list:
-        """Get available Anthropic models"""
-        return [
-            "claude-3-5-sonnet-20241022",
-            "claude-3-opus-20250219",
-            "claude-3-haiku-20250307"
-        ]
-
-    def create_completion(self, prompt: str, model: str = "claude-3-5-sonnet-20241022", **kwargs):
-        """Create a completion using Claude"""
-        try:
-            message = self.client.messages.create(
-                model=model,
-                max_tokens=kwargs.pop("max_tokens", 1024),
-                messages=[{"role": "user", "content": prompt}],
-                **kwargs,
-            )
-            return message.content[0].text
-        except Exception as e:
-            print(f"❌ Completion failed: {e}")
-            return None
-
-
 class AIModelFactory:
     """Factory for creating AI model connectors"""
 
@@ -254,9 +153,7 @@ class AIModelFactory:
         """Create a connector for the specified service"""
         connectors = {
             "openai": OpenAIConnector,
-            "deepgram": DeepgramConnector,
             "elevenlabs": ElevenLabsConnector,
-            "anthropic": AnthropicConnector,
         }
 
         service_lower = service.lower()
@@ -280,7 +177,7 @@ def test_all_connections():
     print("🧪 Testing AI Model Connections")
     print("=" * 60)
 
-    services = ["openai", "anthropic", "deepgram", "elevenlabs"]
+    services = ["openai", "elevenlabs"]
 
     results = {}
     for service in services:
